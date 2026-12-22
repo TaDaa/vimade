@@ -293,7 +293,8 @@ class Namespace:
             if row >= topline:
               rows_so_far += math.floor((m_col - start_col) / width)
         else:
-          m_col = max_col if max_col < text_ln else text_ln
+          # text_ln is in bytes and max_col in screen columns, so don't cap by max_col
+          m_col = text_ln
           s_col = start_col
           rows_so_far += 1
         t1 = text[0:s_col]
