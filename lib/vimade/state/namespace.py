@@ -35,6 +35,14 @@ UNLIMITED_MATCHADDPOS = bool(int(vim.eval('has("patch-9.0.0620") || has("nvim-0.
 def _goto_win(winid):
   vim.command('silent! noautocmd call win_gotoid('+str(winid)+')')
 
+def _screen_col_to_byte(line, max_col):
+  # step by half of the remaining columns since most chars are at most 2 cells wide
+  end = cols = 0
+  while cols < max_col and end < len(line):
+    end += max((max_col - cols) // 2, 1)
+    cols = vim.strwidth(line[:end])
+  return len(line[:end].encode('utf-8', 'replace'))
+
 # Namespaces manages both config per window, shared across multiple windows, and partially attached
 # to a buffer. This is unfortunately extremely complex.  Consider the following:
 # Buffer:
@@ -293,8 +301,10 @@ class Namespace:
             if row >= topline:
               rows_so_far += math.floor((m_col - start_col) / width)
         else:
-          # text_ln is in bytes and max_col in screen columns, so don't cap by max_col
-          m_col = text_ln
+          m_col = max_col
+          # max_col is in screen columns, but m_col is a byte offset
+          if text_ln > max_col and text_ln > len(buf[r]):
+            m_col = _screen_col_to_byte(buf[r], max_col)
           s_col = start_col
           rows_so_far += 1
         t1 = text[0:s_col]
