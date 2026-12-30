@@ -69,6 +69,9 @@ function! vimade#SetupPython()
     elseif g:vimade_features.has_python
       let g:vimade_py_cmd = "py"
     else
+      echohl WarningMsg
+      echom 'vimade: disabled because this Vim has no Python support (+python3)'
+      echohl None
       return
     endif
     exec g:vimade_py_cmd  join([
