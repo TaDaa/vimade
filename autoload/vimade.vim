@@ -35,7 +35,10 @@ function! vimade#SetupRenderer()
     if g:vimade_python_setup == 0
       call vimade#SetupPython()
     endif
-    if g:vimade.renderer == 'auto'
+    " SetupPython leaves g:vimade_py_cmd undefined when neither python3 nor python is available.
+    if !exists('g:vimade_py_cmd')
+      let l:next_renderer = 'empty'
+    elseif g:vimade.renderer == 'auto'
       let l:next_renderer = 'python'
     elseif g:vimade.renderer == 'python'
       let l:next_renderer = g:vimade.renderer
@@ -66,6 +69,9 @@ function! vimade#SetupPython()
     elseif g:vimade_features.has_python
       let g:vimade_py_cmd = "py"
     else
+      echohl WarningMsg
+      echom 'vimade: disabled because this Vim has no Python support (+python3)'
+      echohl None
       return
     endif
     exec g:vimade_py_cmd  join([
